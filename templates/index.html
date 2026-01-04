@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Aplicativo de Tarefas</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="https://code.jquery.com/jquery-3.7.0.js" integrity="sha256-JlqSTELeR4TLqP0OG9dxM7yDPqX1ox/HfgiSLBj8+kM="
+            crossorigin="anonymous"></script>
+    <style>
+    body {
+        overflow-x: hidden;
+    }
+
+    .task-date {
+        margin-right: 10px !important;
+        font-size: 0.9rem;
+        color: #888;
+    }
+
+    .task-description {
+        font-weight: bold;
+        margin-right: 10px;
+    }
+
+    .btn-remove {
+        margin-top: 5px;
+        width: 38px;
+    }
+
+    .task-item {
+        margin: 10px 0;
+        padding: 10px;
+        border: 1px solid #eee;
+        border-radius: 5px;
+        display: flex;
+        align-items: center;
+    }
+
+    .task-actions {
+        display: flex;
+        align-items: center;
+    }
+
+    .task-actions button {
+        margin-left: 10px;
+    }
+
+    .completed {
+        text-decoration: line-through;
+        color: #aaa;
+    }
+
+    /* Estilo para a checkbox */
+    .custom-checkbox-label {
+        margin-right: 10px;
+    }
+
+    .btn-remove i {
+        vertical-align: middle;
+        font-size: 14px; /* Ajuste o tamanho do ícone conforme necessário */
+        display: inline-block; /* Garante que o ícone respeite o espaço vertical */
+        width: 1em; /* Define a largura do ícone para melhor alinhamento */
+        text-align: center; /* Centraliza o ícone horizontalmente */
+    }
+
+    .list-group-item+.list-group-item {
+        border-top-width: 1px !important;
+    }
+                /* Novos estilos para adaptação móvel */
+        @media (max-width: 768px) {
+            .task-item {
+                flex-direction: column;
+            }
+
+            .task-actions {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .task-actions button {
+                margin-top: 5px;
+                margin-left: 0;
+            }
+
+            .btn-remove {
+                margin-top: 10px;
+                width: 100%;
+            }
+
+            .task-date {
+                margin-right: 0;
+                margin-bottom: 5px;
+            }
+
+            .task-description {
+                margin-right: 0;
+                margin-bottom: 5px;
+            }
+
+            .custom-checkbox-label {
+                margin-right: 0;
+            }
+
+            .custom-control-label {
+                margin-left: 10px;
+            }
+        }
+    </style>
+</head>
+
+
+<body>
+    <div class="container">
+        <!-- Formulário para adicionar tarefas -->
+        <form id="add-task-form" class="form-inline justify-content-center mt-3" method="post">
+            <input type="text" class="form-control mr-2" name="task" placeholder="Digite uma tarefa" required>
+            <input type="date" class="form-control mr-2" name="date" placeholder="dd/mm/yyyy">
+            <select name="category" class="form-control mr-2">
+                <option value="trabalho">Trabalho</option>
+                <option value="pessoal">Pessoal</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Adicionar Tarefa</button>
+        </form>
+
+        <div class="row mt-3">
+            <!-- Coluna para Pessoal -->
+            <div class="col-md-6 col-12"> <!-- Coluna 6 para desktop e 12 para mobile -->
+                <h3>Pessoal</h3>
+                <ul class="list-group" id="tasks-list-personal">
+                    <!-- Estrutura de repetição para listar tarefas pessoais -->
+                    {% for task in tasks if task.category == 'pessoal' %}
+                    <li class="list-group-item task-item">
+
+                        <div class="task-actions">
+                            <span class="task-date">{{ task.date }}</span>
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" class="custom-control-input" name="completed" id="checkbox_{{ task._id }}"
+                                       {% if task.completed %}checked{% endif %} onchange="marcarTarefaComoConcluida('{{ task._id }}', this.checked)">
+                                <label class="custom-control-label checkbox-label {{ 'completed' if task.completed else '' }}"
+                                       for="checkbox_{{ task._id }}">{{ task.task }}</label>
+                            </div>
+
+                                <button class="btn btn-danger btn-remove" data-task-id="{{ task._id }}">
+
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <!-- Coluna para Trabalho -->
+            <div class="col-md-6 col-12"> <!-- Coluna 6 para desktop e 12 para mobile -->
+                <h3>Trabalho</h3>
+                <ul class="list-group" id="tasks-list-work">
+                    <!-- Estrutura de repetição para listar tarefas de trabalho -->
+                    {% for task in tasks if task.category == 'trabalho' %}
+                    <li class="list-group-item task-item">
+                        <div class="task-actions">
+                            <span class="task-date">{{ task.date }}</span>
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" class="custom-control-input" name="completed" id="checkbox_{{ task._id }}"
+                                       {% if task.completed %}checked{% endif %} onchange="marcarTarefaComoConcluida('{{ task._id }}', this.checked)">
+                                <label class="custom-control-label checkbox-label {{ 'completed' if task.completed else '' }}"
+                                       for="checkbox_{{ task._id }}">{{ task.task }}</label>
+                            </div>
+
+                            <button class="btn btn-danger btn-remove" data-task-id="{{ task._id }}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </li>
+
+                    {% endfor %}
+                </ul>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="modal" id="confirmRemoveModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmar Remoção</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    Tem certeza que deseja remover esta tarefa?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" id="confirmRemoveButton">Remover</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script para ordenar as tarefas por data -->
+    <script>
+        function ordenarPorData(ulElement) {
+            Array.from(ulElement.children)
+                .sort((a, b) => {
+                    const dateA = new Date(a.querySelector(".task-date").textContent);
+                    const dateB = new Date(b.querySelector(".task-date").textContent);
+                    return dateA - dateB;
+                })
+                .forEach(li => ulElement.appendChild(li));
+        }
+
+        // Função para formatar a data no padrão brasileiro
+        function formatarData(data) {
+            const [ano, mes, dia] = data.split('-');
+            return `${dia}/${mes}/${ano}`;
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const listaTarefasTrabalho = document.getElementById('tasks-list-work');
+            const listaTarefasPessoais = document.getElementById('tasks-list-personal');
+
+            // Formatar as datas para o padrão brasileiro
+            Array.from(listaTarefasTrabalho.querySelectorAll(".task-date")).forEach(span => {
+                span.textContent = formatarData(span.textContent);
+            });
+            Array.from(listaTarefasPessoais.querySelectorAll(".task-date")).forEach(span => {
+                span.textContent = formatarData(span.textContent);
+            });
+
+            ordenarPorData(listaTarefasTrabalho);
+            ordenarPorData(listaTarefasPessoais);
+        });
+
+    </script>
+
+    <!-- Importação da biblioteca Socket.io -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.1.3/socket.io.js"></script>
+    <!-- Importação de outro script (client.js) -->
+    <script type="text/javascript" src="{{ url_for('static', filename='js/client.js') }}"></script>
+
+
+<!-- Bootstrap CSS -->
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+
+<!-- Bootstrap JS (coloque esse link após o jQuery) -->
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+</body>
+
+</html>

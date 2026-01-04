@@ -1,0 +1,11 @@
+Flask==2.1.3
+Flask-PyMongo==2.3.0
+Flask-Session==0.4.0
+Flask-WTF==1.0.0
+APScheduler==3.8.1
+pytz==2023.3
+pymongo==4.1.1
+webencodings==0.5.1
+websocket-client==1.2.3
+Flask-SocketIO==5.3.5  # Substitua x.y.z pela versão que você instalou
+eventlet==0.33.3       # Substitua a.b.c pela versão que você instalou
